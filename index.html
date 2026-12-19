@@ -3,68 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quadrant Task App</title>
+<title>UAE Company Accounts & VAT Dashboard</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; }
-  h1 { text-align: center; color: #38bdf8; margin-bottom: 15px; font-size: 24px; }
-  .input-box { display: flex; gap: 8px; max-width: 700px; margin: 0 auto 20px; flex-wrap: wrap; }
-  input, select, button { padding: 10px; border-radius: 6px; border: none; font-size: 14px; }
-  input { flex: 1; min-width: 180px; }
-  button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
-  button:hover { background: #0284c7; color: white; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; max-width: 1000px; margin: auto; }
-  .box { background: #1e293b; padding: 15px; border-radius: 10px; border-top: 4px solid; min-height: 180px; }
-  .q1 { border-color: #ef4444; }
-  .q2 { border-color: #3b82f6; }
-  .q3 { border-color: #eab308; }
-  .q4 { border-color: #64748b; }
-  .box h3 { margin-top: 0; font-size: 16px; }
-  ul { list-style: none; padding: 0; }
-  li { background: #334155; padding: 8px 10px; margin-bottom: 8px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
-  .del { background: #ef4444; color: white; padding: 4px 8px; font-size: 12px; border-radius: 4px; cursor: pointer; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; }
+  .container { max-width: 1100px; margin: auto; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; }
+  header h1 { margin: 0; font-size: 22px; color: #38bdf8; }
+  .tabs { display: flex; gap: 10px; margin-top: 8px; }
+  .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  .tab-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+  .card { background: #1e293b; padding: 15px; border-radius: 10px; border-left: 4px solid #38bdf8; }
+  .card.inc { border-color: #22c55e; }
+  .card.exp { border-color: #ef4444; }
+  .card.vat { border-color: #eab308; }
+  .card small { color: #94a3b8; font-size: 13px; }
+  .card h2 { margin: 5px 0 0; font-size: 22px; }
+  .panel { background: #1e293b; padding: 18px; border-radius: 10px; margin-bottom: 20px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; }
+  button.primary { background: #38bdf8; color: #0f172a; font-weight: bold; border: none; cursor: pointer; }
+  button.primary:hover { background: #0284c7; color: white; }
+  button.export { background: #22c55e; color: #0f172a; font-weight: bold; border: none; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; }
+  th { background: #0f172a; color: #38bdf8; }
+  .badge-inc { color: #22c55e; font-weight: bold; }
+  .badge-exp { color: #ef4444; font-weight: bold; }
+  .del-btn { background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+  .hidden { display: none; }
+  /* Invoice Print Styling */
+  .invoice-box { background: white; color: #0f172a; padding: 25px; border-radius: 8px; max-width: 700px; margin: auto; }
+  .inv-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 15px; }
+  .invoice-box table th { background: #e2e8f0; color: #0f172a; }
+  .invoice-box table td { border-bottom: 1px solid #cbd5e1; color: #0f172a; }
+  @media print {
+    body * { visibility: hidden; }
+    #printableInvoice, #printableInvoice * { visibility: visible; }
+    #printableInvoice { position: absolute; left: 0; top: 0; width: 100%; }
+  }
 </style>
 </head>
 <body>
-  <h1>Quadrant App</h1>
-  <div class="input-box">
-    <input type="text" id="taskInput" placeholder="नयाँ काम लेख्नुहोस्...">
-    <select id="quadrantSelect">
-      <option value="q1">१. तुरुन्तै र जरुरी (Do First)</option>
-      <option value="q2">२. जरुरी तर पछि गर्दा हुने (Schedule)</option>
-      <option value="q3">३. तुरुन्तै तर कम जरुरी (Delegate)</option>
-      <option value="q4">४. कम जरुरी (Eliminate)</option>
-    </select>
-    <button onclick="addTask()">Add</button>
+<div class="container">
+  <header>
+    <div>
+      <h1>🇦🇪 UAE Company Manager (AED)</h1>
+      <small style="color:#94a3b8;">Accounts, 5% VAT & Tax Invoice System</small>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('accounts', this)">Accounts & VAT</button>
+      <button class="tab-btn" onclick="switchTab('invoice', this)">Tax Invoice (Bill)</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: ACCOUNTS & VAT -->
+  <div id="accountsTab">
+    <div class="cards">
+      <div class="card inc"><small>Total Income (AED)</small><h2 id="totInc">0.00</h2></div>
+      <div class="card exp"><small>Total Expense (AED)</small><h2 id="totExp">0.00</h2></div>
+      <div class="card vat"><small>Total 5% VAT (AED)</small><h2 id="totVat">0.00</h2></div>
+      <div class="card"><small>Net Balance (AED)</small><h2 id="netBal">0.00</h2></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0;">Add New Transaction</h3>
+      <div class="form-grid">
+        <input type="date" id="tDate">
+        <input type="text" id="tDesc" placeholder="Description / Party Name">
+        <select id="tType">
+          <option value="Income">Income (+)</option>
+          <option value="Expense">Expense (-)</option>
+        </select>
+        <input type="number" id="tAmt" placeholder="Amount (AED)" step="0.01">
+        <select id="tVat">
+          <option value="5">Include 5% VAT</option>
+          <option value="0">0% VAT (Exempt)</option>
+        </select>
+        <button class="primary" onclick="addEntry()">+ Save Entry</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <input type="text" id="searchBox" onkeyup="renderTable()" placeholder="Search description or date..." style="min-width:240px;">
+        <button class="export" onclick="exportCSV()">Download Excel (CSV)</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Type</th>
+              <th>Base (AED)</th>
+              <th>5% VAT</th>
+              <th>Total (AED)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
-  <div class="grid">
-    <div class="box q1"><h3>१. Do First (जरुरी र तुरुन्तै)</h3><ul id="q1"></ul></div>
-    <div class="box q2"><h3>२. Schedule (योजना बनाउने)</h3><ul id="q2"></ul></div>
-    <div class="box q3"><h3>३. Delegate (अरूलाई जिम्मा दिने)</h3><ul id="q3"></ul></div>
-    <div class="box q4"><h3>४. Eliminate (कम महत्त्वपूर्ण)</h3><ul id="q4"></ul></div>
+  <!-- TAB 2: TAX INVOICE GENERATOR -->
+  <div id="invoiceTab" class="hidden">
+    <div class="panel">
+      <h3 style="margin-top:0;">Create UAE Tax Invoice</h3>
+      <div class="form-grid" style="margin-bottom:15px;">
+        <input type="text" id="compName" placeholder="Your Company Name (UAE)" oninput="updateInv()">
+        <input type="text" id="compTrn" placeholder="Your TRN (15 Digits)" oninput="updateInv()">
+        <input type="text" id="custName" placeholder="Customer / Client Name" oninput="updateInv()">
+        <input type="text" id="invNo" placeholder="Invoice No (e.g. INV-001)" oninput="updateInv()">
+      </div>
+      <div class="form-grid">
+        <input type="text" id="itemDesc" placeholder="Item / Service Description">
+        <input type="number" id="itemQty" placeholder="Qty" value="1">
+        <input type="number" id="itemRate" placeholder="Unit Price (AED)" step="0.01">
+        <button class="primary" onclick="addInvItem()">+ Add Item</button>
+        <button class="export" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+
+    <div class="invoice-box" id="printableInvoice">
+      <div class="inv-header">
+        <div>
+          <h2 style="margin:0;" id="pCompName">YOUR COMPANY LLC</h2>
+          <p style="margin:4px 0; font-size:13px;">Dubai, United Arab Emirates<br><strong>TRN:</strong> <span id="pCompTrn">100XXXXXXXXXXXX</span></p>
+        </div>
+        <div style="text-align:right;">
+          <h3 style="margin:0; color:#0284c7;">TAX INVOICE</h3>
+          <p style="margin:4px 0; font-size:13px;"><strong>Invoice #:</strong> <span id="pInvNo">INV-001</span><br><strong>Date:</strong> <span id="pInvDate"></span></p>
+        </div>
+      </div>
+      <p style="font-size:14px;"><strong>Bill To:</strong> <span id="pCustName">Cash Customer</span></p>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Description</th><th>Qty</th><th>Rate (AED)</th><th>VAT (5%)</th><th>Total (AED)</th></tr>
+        </thead>
+        <tbody id="invBody"></tbody>
+      </table>
+      <div style="text-align:right; margin-top:15px; font-size:15px;">
+        <p style="margin:4px 0;">Subtotal: <strong>AED <span id="invSub">0.00</span></strong></p>
+        <p style="margin:4px 0;">VAT (5%): <strong>AED <span id="invVat">0.00</span></strong></p>
+        <h3 style="margin:6px 0; color:#0284c7;">Grand Total: AED <span id="invGrand">0.00</span></h3>
+      </div>
+    </div>
   </div>
+</div>
 
 <script>
-  let tasks = JSON.parse(localStorage.getItem('qTasks')) || [];
-  function render() {
-    ['q1','q2','q3','q4'].forEach(q => document.getElementById(q).innerHTML = '');
-    tasks.forEach((t, i) => {
-      let li = document.createElement('li');
-      li.innerHTML = `<span>${t.text}</span><button class="del" onclick="delTask(${i})">X</button>`;
-      document.getElementById(t.q).appendChild(li);
-    });
-    localStorage.setItem('qTasks', JSON.stringify(tasks));
+  document.getElementById('tDate').valueAsDate = new Date();
+  document.getElementById('pInvDate').innerText = new Date().toLocaleDateString('en-GB');
+  let entries = JSON.parse(localStorage.getItem('uaeEntries')) || [];
+  let invItems = [];
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('accountsTab').classList.toggle('hidden', tab !== 'accounts');
+    document.getElementById('invoiceTab').classList.toggle('hidden', tab !== 'invoice');
   }
-  function addTask() {
-    let text = document.getElementById('taskInput').value.trim();
-    let q = document.getElementById('quadrantSelect').value;
-    if (!text) return;
-    tasks.push({ text, q });
-    document.getElementById('taskInput').value = '';
-    render();
+
+  function addEntry() {
+    let date = document.getElementById('tDate').value;
+    let desc = document.getElementById('tDesc').value.trim();
+    let type = document.getElementById('tType').value;
+    let amt = parseFloat(document.getElementById('tAmt').value);
+    let vatRate = parseFloat(document.getElementById('tVat').value);
+    if (!desc || isNaN(amt) || amt <= 0) return alert('Please enter valid description and amount.');
+    let vat = (amt * vatRate) / 100;
+    let total = amt + vat;
+    entries.unshift({ date, desc, type, base: amt, vat, total });
+    localStorage.setItem('uaeEntries', JSON.stringify(entries));
+    document.getElementById('tDesc').value = '';
+    document.getElementById('tAmt').value = '';
+    renderTable();
   }
-  function delTask(i) { tasks.splice(i, 1); render(); }
-  render();
-</script>
-</body>
-</html>
+
+  function delEntry(index) {
+    entries.splice(index, 1);
+    localStorage.setItem('uaeEntries', JSON.stringify(entries));
+    renderTable();
+  }
+
+  function renderTable() {
+    let q = document.getElementById('searchBox').value.toLowerCase();
+    let tbody = document.getElementById('tBody');
+    tbody.innerHTML = '';
+    let inc = 0, exp = 0, totVat = 0;
+
+    entries.forEach((e, i) => {
+      if (e.type === 'Income') inc += e.total; else exp += e.total;
+      totVat += e.vat;
+      if (e.desc.toLowerCase().includes(q) || e.date.includes(q)) {
+        tbody.innerHTML += `<tr>
+          <td>${e.date}</td>
+          <td>${e.desc}</td>
