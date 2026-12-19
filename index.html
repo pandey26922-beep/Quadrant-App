@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadrant Task App</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; }
+  h1 { text-align: center; color: #38bdf8; margin-bottom: 15px; font-size: 24px; }
+  .input-box { display: flex; gap: 8px; max-width: 700px; margin: 0 auto 20px; flex-wrap: wrap; }
+  input, select, button { padding: 10px; border-radius: 6px; border: none; font-size: 14px; }
+  input { flex: 1; min-width: 180px; }
+  button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+  button:hover { background: #0284c7; color: white; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; max-width: 1000px; margin: auto; }
+  .box { background: #1e293b; padding: 15px; border-radius: 10px; border-top: 4px solid; min-height: 180px; }
+  .q1 { border-color: #ef4444; }
+  .q2 { border-color: #3b82f6; }
+  .q3 { border-color: #eab308; }
+  .q4 { border-color: #64748b; }
+  .box h3 { margin-top: 0; font-size: 16px; }
+  ul { list-style: none; padding: 0; }
+  li { background: #334155; padding: 8px 10px; margin-bottom: 8px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
+  .del { background: #ef4444; color: white; padding: 4px 8px; font-size: 12px; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>Quadrant App</h1>
+  <div class="input-box">
+    <input type="text" id="taskInput" placeholder="नयाँ काम लेख्नुहोस्...">
+    <select id="quadrantSelect">
+      <option value="q1">१. तुरुन्तै र जरुरी (Do First)</option>
+      <option value="q2">२. जरुरी तर पछि गर्दा हुने (Schedule)</option>
+      <option value="q3">३. तुरुन्तै तर कम जरुरी (Delegate)</option>
+      <option value="q4">४. कम जरुरी (Eliminate)</option>
+    </select>
+    <button onclick="addTask()">Add</button>
+  </div>
+
+  <div class="grid">
+    <div class="box q1"><h3>१. Do First (जरुरी र तुरुन्तै)</h3><ul id="q1"></ul></div>
+    <div class="box q2"><h3>२. Schedule (योजना बनाउने)</h3><ul id="q2"></ul></div>
+    <div class="box q3"><h3>३. Delegate (अरूलाई जिम्मा दिने)</h3><ul id="q3"></ul></div>
+    <div class="box q4"><h3>४. Eliminate (कम महत्त्वपूर्ण)</h3><ul id="q4"></ul></div>
+  </div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('qTasks')) || [];
+  function render() {
+    ['q1','q2','q3','q4'].forEach(q => document.getElementById(q).innerHTML = '');
+    tasks.forEach((t, i) => {
+      let li = document.createElement('li');
+      li.innerHTML = `<span>${t.text}</span><button class="del" onclick="delTask(${i})">X</button>`;
+      document.getElementById(t.q).appendChild(li);
+    });
+    localStorage.setItem('qTasks', JSON.stringify(tasks));
+  }
+  function addTask() {
+    let text = document.getElementById('taskInput').value.trim();
+    let q = document.getElementById('quadrantSelect').value;
+    if (!text) return;
+    tasks.push({ text, q });
+    document.getElementById('taskInput').value = '';
+    render();
+  }
+  function delTask(i) { tasks.splice(i, 1); render(); }
+  render();
+</script>
+</body>
+</html>
